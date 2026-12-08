@@ -29,7 +29,7 @@
           </div>
           <div class="power-readout">
             <span class="eyebrow">AVAILABLE ENERGY</span>
-            <strong><span id="available-energy">68.0</span><small> / 100 kWh</small></strong>
+            <strong><span id="available-energy">38.0</span><small> / 100 kWh</small></strong>
           </div>
         </div>
 
@@ -49,35 +49,35 @@
           <div class="section-label">
             <h2 id="systems-heading">POWER SYSTEMS</h2>
             <div class="section-meta">
-              <span class="active-summary"><span id="active-count">2 / 5 ACTIVE</span><span id="active-draw">32 kWh DRAW</span></span>
+              <span class="active-summary"><span id="active-count">3 / 5 ACTIVE</span><span id="active-draw">RUN 2.6 kWh/MIN</span><span>CONSERVATION +<b id="conservation-credits">0</b></span></span>
               <span class="controls-hint">MOVE: WASD / ARROWS <b>·</b> INTERACT: E</span>
             </div>
           </div>
           <div class="systems-grid">
             <button class="system-card is-on is-critical" type="button" data-system="oxygen" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">O₂</span>
-              <span class="system-copy"><strong>Oxygen generator <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>DRAW · 18 kWh</small></span>
+              <span class="system-copy"><strong>Oxygen generator <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>START 18 kWh</small><small>RUN 0.8 kWh/min · ESSENTIAL</small></span>
               <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">ONLINE</span></span>
             </button>
             <button class="system-card is-on" type="button" data-system="lighting" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">☼</span>
-              <span class="system-copy"><strong>Lighting system</strong><small>DRAW · 14 kWh</small></span>
+              <span class="system-copy"><strong>Lighting system</strong><small>START 14 kWh</small><small>RUN 0.6 kWh/min · ESSENTIAL</small></span>
               <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">ONLINE</span></span>
             </button>
             <button class="system-card" type="button" data-system="heating" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">♨</span>
-              <span class="system-copy"><strong>Heating system</strong><small>DRAW · 26 kWh</small></span>
+              <span class="system-copy"><strong>Heating system</strong><small>START 26 kWh</small><small>RUN 2.0 kWh/min · OPTIONAL</small></span>
               <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">OFFLINE</span></span>
             </button>
             <button class="system-card" type="button" data-system="communications" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">⌖</span>
-              <span class="system-copy"><strong>Communication system</strong><small>DRAW · 18 kWh</small></span>
+              <span class="system-copy"><strong>Communication system</strong><small>START 18 kWh</small><small>RUN 0.4 kWh/min · OPTIONAL</small></span>
               <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">OFFLINE</span></span>
             </button>
-            <button class="system-card is-critical" type="button" data-system="security" aria-pressed="false">
+            <button class="system-card is-on is-critical" type="button" data-system="security" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">◉</span>
-              <span class="system-copy"><strong>Security system <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>DRAW · 30 kWh</small></span>
-              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">OFFLINE</span></span>
+              <span class="system-copy"><strong>Security system <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>START 30 kWh</small><small>RUN 1.2 kWh/min · ESSENTIAL</small></span>
+              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">ONLINE</span></span>
             </button>
           </div>
         </section>
@@ -87,18 +87,18 @@
             <span class="storage-icon" aria-hidden="true">▥</span>
             <div class="storage-copy">
               <span class="eyebrow">ENERGY RESERVE</span>
-              <strong><span id="battery-label">68</span><small> / 100 kWh</small></strong>
+              <strong><span id="battery-label">38</span><small> / 100 kWh</small></strong>
             </div>
-            <strong class="battery-percent" id="battery-percent">68%</strong>
+            <strong class="battery-percent" id="battery-percent">38%</strong>
           </div>
-          <div class="battery-bank" role="progressbar" aria-label="Battery storage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68">
+          <div class="battery-bank" role="progressbar" aria-label="Battery storage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38">
             <span id="battery-fill"></span>
             <span id="battery-cells" aria-hidden="true"></span>
           </div>
-          <p class="storage-note" id="storage-note" role="status" aria-live="polite">SWITCH SYSTEMS OFF TO RESTORE ENERGY</p>
+          <p class="storage-note" id="storage-note" role="status" aria-live="polite">ESSENTIALS ONLY · +1 CONSERVATION CREDIT EVERY 30 SEC</p>
         </footer>
       </section>
-      <p class="page-note">Keep essential systems online. Make every unit count.</p>
+      <p class="page-note energy-rules">Activation costs energy; every online system drains continuously. Optional systems drain more. Keep essentials on to earn +1 conservation credit every 30 seconds.</p>
     </main>
   </body>
 </html>

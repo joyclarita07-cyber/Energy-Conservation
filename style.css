@@ -296,6 +296,14 @@ h1 {
   white-space: nowrap;
 }
 
+.active-summary > span:last-child {
+  color: #8eb499;
+}
+
+.active-summary b {
+  color: #b7e9c2;
+}
+
 .controls-hint {
   color: #506d6e;
   font-size: 7px;
@@ -380,7 +388,7 @@ h1 {
 .system-copy {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: 2px;
 }
 
 .system-copy strong {
@@ -393,10 +401,12 @@ h1 {
 }
 
 .system-copy small {
+  overflow: hidden;
   color: #6b8d89;
   font-size: 7px;
   font-weight: 700;
   letter-spacing: .07em;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -542,6 +552,11 @@ h1 {
   text-align: center;
 }
 
+.energy-rules {
+  max-width: 900px;
+  line-height: 1.5;
+}
+
 @media (max-width: 760px) {
   .game-shell {
     width: min(100% - 24px, 1180px);
@@ -563,7 +578,9 @@ h1 {
 
   .section-meta {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+    row-gap: 6px;
   }
 
   .game-footer {
@@ -618,7 +635,7 @@ h1 {
 
   .active-summary {
     gap: 5px;
-    font-size: 6px;
+    font-size: 5.5px;
   }
 
   .controls-hint {

@@ -7,6 +7,7 @@ const batteryBank = document.querySelector(".battery-bank");
 const availableEnergyLabel = document.querySelector("#available-energy");
 const activeCountLabel = document.querySelector("#active-count");
 const activeDrawLabel = document.querySelector("#active-draw");
+const conservationCreditsLabel = document.querySelector("#conservation-credits");
 const storageNote = document.querySelector("#storage-note");
 const systemButtons = document.querySelectorAll(".system-card");
 const interactionHint = document.querySelector("#interaction-hint");
@@ -16,6 +17,7 @@ const survivalTimer = document.querySelector("#survival-timer");
 
 const WORLD = { width: 960, height: 440 };
 const MAX_ENERGY = 100;
+const CONSERVATION_INTERVAL = 30;
 const PLAYER = { halfWidth: 13, topOffset: -34, bottomOffset: 16, speed: 175 };
 const keys = new Set();
 const obstacles = [
@@ -43,20 +45,23 @@ const game = {
   lastFrame: 0,
   elapsed: 0,
   lastTimerSecond: -1,
+  lastHudSecond: -1,
   energy: MAX_ENERGY,
+  efficientTime: 0,
+  conservationCredits: 0,
   feedback: "SWITCH SYSTEMS OFF TO RESTORE ENERGY",
   player: { x: 480, y: 390, facing: 1, walkTime: 0, moving: false },
   nearbySystem: null,
   systems: {
-    oxygen: { name: "OXYGEN GENERATOR", active: true, energyUse: 18, critical: true },
-    lighting: { name: "LIGHTING SYSTEM", active: true, energyUse: 14, critical: false },
-    heating: { name: "HEATING SYSTEM", active: false, energyUse: 26, critical: false },
-    communications: { name: "COMMUNICATION SYSTEM", active: false, energyUse: 18, critical: false },
-    security: { name: "SECURITY SYSTEM", active: false, energyUse: 30, critical: true },
+    oxygen: { name: "OXYGEN GENERATOR", active: true, startupCost: 18, drainPerMinute: .8, essential: true, critical: true },
+    lighting: { name: "LIGHTING SYSTEM", active: true, startupCost: 14, drainPerMinute: .6, essential: true, critical: false },
+    heating: { name: "HEATING SYSTEM", active: false, startupCost: 26, drainPerMinute: 2, essential: false, critical: false },
+    communications: { name: "COMMUNICATION SYSTEM", active: false, startupCost: 18, drainPerMinute: .4, essential: false, critical: false },
+    security: { name: "SECURITY SYSTEM", active: false, startupCost: 30, drainPerMinute: 1.2, essential: false, critical: true },
   },
 };
 game.energy = MAX_ENERGY - Object.values(game.systems).reduce(
-  (used, system) => used + (system.active ? system.energyUse : 0), 0
+  (used, system) => used + (system.active ? system.startupCost : 0), 0
 );
 
 const stars = Array.from({ length: 46 }, (_, index) => ({
@@ -78,6 +83,26 @@ function resizeCanvas() {
 
 function update(deltaTime) {
   game.elapsed += deltaTime;
+  const systems = Object.values(game.systems);
+  const activeDrain = systems.reduce(
+    (total, system) => total + (system.active ? system.drainPerMinute : 0), 0
+  );
+  game.energy = Math.max(0, game.energy - activeDrain * deltaTime / 60);
+
+  const efficient = game.energy > 0 && systems.every(
+    (system) => system.essential ? system.active : !system.active
+  );
+  if (efficient) {
+    game.efficientTime += deltaTime;
+    if (game.efficientTime >= CONSERVATION_INTERVAL) {
+      const creditsEarned = Math.floor(game.efficientTime / CONSERVATION_INTERVAL);
+      game.efficientTime %= CONSERVATION_INTERVAL;
+      game.conservationCredits += creditsEarned;
+      game.feedback = `CONSERVATION BONUS · +${creditsEarned} CREDIT${creditsEarned === 1 ? "" : "S"}`;
+    }
+  } else {
+    game.efficientTime = 0;
+  }
 
   const player = game.player;
   let dx = 0;
@@ -171,14 +196,14 @@ function toggleSystem(id) {
 
   if (system.active) {
     system.active = false;
-    game.energy = Math.min(MAX_ENERGY, game.energy + system.energyUse);
-    game.feedback = `${system.name} OFFLINE · ${system.energyUse} kWh RESTORED`;
-  } else if (game.energy >= system.energyUse) {
+    game.energy = Math.min(MAX_ENERGY, game.energy + system.startupCost);
+    game.feedback = `${system.name} OFFLINE · ${system.startupCost} kWh STARTUP COST RESTORED`;
+  } else if (game.energy >= system.startupCost) {
     system.active = true;
-    game.energy = Math.max(0, game.energy - system.energyUse);
-    game.feedback = `${system.name} ONLINE · ${system.energyUse} kWh USED`;
+    game.energy = Math.max(0, game.energy - system.startupCost);
+    game.feedback = `${system.name} ONLINE · ${system.startupCost} kWh STARTUP COST`;
   } else {
-    game.feedback = `INSUFFICIENT ENERGY · ${system.name} NEEDS ${system.energyUse} kWh`;
+    game.feedback = `INSUFFICIENT ENERGY · ${system.name} NEEDS ${system.startupCost} kWh`;
   }
 
   updateHud();
@@ -660,7 +685,7 @@ function updateHud() {
   const energy = game.energy.toFixed(1);
   const batteryPercent = Math.round(game.energy / MAX_ENERGY * 100);
   const activeSystems = Object.values(game.systems).filter((system) => system.active);
-  const activeDraw = activeSystems.reduce((total, system) => total + system.energyUse, 0);
+  const activeDrain = activeSystems.reduce((total, system) => total + system.drainPerMinute, 0);
 
   batteryFill.style.width = `${batteryPercent}%`;
   batteryFill.classList.toggle("is-low", game.energy < 20);
@@ -668,9 +693,10 @@ function updateHud() {
   batteryPercentLabel.textContent = `${batteryPercent}%`;
   availableEnergyLabel.textContent = energy;
   batteryBank.setAttribute("aria-valuenow", energy);
-  storageNote.textContent = game.feedback;
+  if (storageNote.textContent !== game.feedback) storageNote.textContent = game.feedback;
   activeCountLabel.textContent = `${activeSystems.length} / ${systemButtons.length} ACTIVE`;
-  activeDrawLabel.textContent = `${activeDraw} kWh DRAW`;
+  activeDrawLabel.textContent = `${activeDrain.toFixed(1)} kWh/MIN`;
+  conservationCreditsLabel.textContent = String(game.conservationCredits);
 
   const warnings = [];
   if (batteryPercent <= 20) warnings.push(`LOW ENERGY · ${batteryPercent}% REMAINING`);
@@ -678,7 +704,8 @@ function updateHud() {
     .filter((system) => system.critical && !system.active)
     .map((system) => `${system.name} OFFLINE`);
   warnings.push(...offlineCritical);
-  emergencyMessage.textContent = warnings.join(" · ");
+  const warningText = warnings.join(" · ");
+  if (emergencyMessage.textContent !== warningText) emergencyMessage.textContent = warningText;
   emergencyWarning.hidden = warnings.length === 0;
 
   systemButtons.forEach((button) => {
@@ -705,6 +732,11 @@ function gameLoop(timestamp) {
   game.lastFrame = timestamp;
   update(deltaTime);
   updateSurvivalTimer();
+  const currentSecond = Math.floor(game.elapsed);
+  if (currentSecond !== game.lastHudSecond) {
+    game.lastHudSecond = currentSecond;
+    updateHud();
+  }
   render();
   window.requestAnimationFrame(gameLoop);
 }

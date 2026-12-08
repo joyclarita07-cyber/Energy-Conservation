@@ -227,8 +227,7 @@ h1 {
   margin-bottom: 9px;
 }
 
-.section-label h2,
-.section-label > span {
+.section-label h2 {
   margin: 0;
   color: #708e8d;
   font-size: 8px;
@@ -236,9 +235,29 @@ h1 {
   letter-spacing: .15em;
 }
 
-.section-label > span {
+.section-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.active-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6bc9a2;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.controls-hint {
   color: #506d6e;
   font-size: 7px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  white-space: nowrap;
 }
 
 .systems-grid {
@@ -260,13 +279,23 @@ h1 {
   color: #c3d6d1;
   cursor: pointer;
   text-align: left;
-  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.system-card.is-on {
+  border-color: #356a60;
+  background: #102a2a;
+  color: #bce3d5;
 }
 
 .system-card:hover {
   transform: translateY(-1px);
   border-color: #3b686a;
   background: #162d34;
+}
+
+.system-card:active {
+  transform: scale(.985);
 }
 
 .system-card.is-nearby {
@@ -337,6 +366,26 @@ h1 {
 
 .system-card:not(.is-on) .system-state {
   color: #73817f;
+}
+
+.system-card.is-critical {
+  border-top: 2px solid #c38b5d;
+}
+
+.critical-mark {
+  display: inline-grid;
+  width: 10px;
+  height: 10px;
+  margin-left: 3px;
+  place-items: center;
+  border-radius: 50%;
+  background: #704b34;
+  color: #ffd2a0;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: 1px;
 }
 
 .game-footer {
@@ -438,6 +487,16 @@ h1 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .section-label {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .section-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .game-footer {
     grid-template-columns: 150px minmax(60px, 1fr);
   }
@@ -478,6 +537,20 @@ h1 {
   .systems-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
+  }
+
+  .section-meta {
+    gap: 5px;
+  }
+
+  .active-summary {
+    gap: 5px;
+    font-size: 6px;
+  }
+
+  .controls-hint {
+    font-size: 6px;
+    letter-spacing: .04em;
   }
 
   .system-card {

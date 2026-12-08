@@ -41,12 +41,15 @@
         <section class="systems-section" aria-labelledby="systems-heading">
           <div class="section-label">
             <h2 id="systems-heading">POWER SYSTEMS</h2>
-            <span>MOVE: WASD / ARROWS <b>·</b> INTERACT: E</span>
+            <div class="section-meta">
+              <span class="active-summary"><span id="active-count">2 / 5 ACTIVE</span><span id="active-draw">32 kWh DRAW</span></span>
+              <span class="controls-hint">MOVE: WASD / ARROWS <b>·</b> INTERACT: E</span>
+            </div>
           </div>
           <div class="systems-grid">
-            <button class="system-card is-on" type="button" data-system="oxygen" aria-pressed="true">
+            <button class="system-card is-on is-critical" type="button" data-system="oxygen" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">O₂</span>
-              <span class="system-copy"><strong>Oxygen generator</strong><small>DRAW · 18 kWh</small></span>
+              <span class="system-copy"><strong>Oxygen generator <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>DRAW · 18 kWh</small></span>
               <span class="system-state">ON</span>
             </button>
             <button class="system-card is-on" type="button" data-system="lighting" aria-pressed="true">
@@ -64,9 +67,9 @@
               <span class="system-copy"><strong>Communication system</strong><small>DRAW · 18 kWh</small></span>
               <span class="system-state">OFF</span>
             </button>
-            <button class="system-card" type="button" data-system="security" aria-pressed="false">
+            <button class="system-card is-critical" type="button" data-system="security" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">◉</span>
-              <span class="system-copy"><strong>Security system</strong><small>DRAW · 30 kWh</small></span>
+              <span class="system-copy"><strong>Security system <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>DRAW · 30 kWh</small></span>
               <span class="system-state">OFF</span>
             </button>
           </div>

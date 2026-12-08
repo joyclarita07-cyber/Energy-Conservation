@@ -4,6 +4,8 @@ const batteryFill = document.querySelector("#battery-fill");
 const batteryLabel = document.querySelector("#battery-label");
 const batteryBank = document.querySelector(".battery-bank");
 const availableEnergyLabel = document.querySelector("#available-energy");
+const activeCountLabel = document.querySelector("#active-count");
+const activeDrawLabel = document.querySelector("#active-draw");
 const storageNote = document.querySelector("#storage-note");
 const systemButtons = document.querySelectorAll(".system-card");
 const interactionHint = document.querySelector("#interaction-hint");
@@ -41,11 +43,11 @@ const game = {
   player: { x: 480, y: 390, facing: 1, walkTime: 0, moving: false },
   nearbySystem: null,
   systems: {
-    oxygen: { name: "OXYGEN GENERATOR", active: true, energyUse: 18 },
-    lighting: { name: "LIGHTING SYSTEM", active: true, energyUse: 14 },
-    heating: { name: "HEATING SYSTEM", active: false, energyUse: 26 },
-    communications: { name: "COMMUNICATION SYSTEM", active: false, energyUse: 18 },
-    security: { name: "SECURITY SYSTEM", active: false, energyUse: 30 },
+    oxygen: { name: "OXYGEN GENERATOR", active: true, energyUse: 18, critical: true },
+    lighting: { name: "LIGHTING SYSTEM", active: true, energyUse: 14, critical: false },
+    heating: { name: "HEATING SYSTEM", active: false, energyUse: 26, critical: false },
+    communications: { name: "COMMUNICATION SYSTEM", active: false, energyUse: 18, critical: false },
+    security: { name: "SECURITY SYSTEM", active: false, energyUse: 30, critical: true },
   },
 };
 game.energy = MAX_ENERGY - Object.values(game.systems).reduce(
@@ -156,6 +158,12 @@ function interactWithNearbySystem() {
 
 function toggleSystem(id) {
   const system = game.systems[id];
+  if (!system) {
+    game.feedback = "SYSTEM UNAVAILABLE · POWER STATE UNCHANGED";
+    updateHud();
+    return;
+  }
+
   if (system.active) {
     system.active = false;
     game.energy = Math.min(MAX_ENERGY, game.energy + system.energyUse);
@@ -645,6 +653,8 @@ function render() {
 
 function updateHud() {
   const energy = game.energy.toFixed(1);
+  const activeSystems = Object.values(game.systems).filter((system) => system.active);
+  const activeDraw = activeSystems.reduce((total, system) => total + system.energyUse, 0);
 
   batteryFill.style.width = `${game.energy / MAX_ENERGY * 100}%`;
   batteryFill.classList.toggle("is-low", game.energy < 20);
@@ -652,10 +662,14 @@ function updateHud() {
   availableEnergyLabel.textContent = energy;
   batteryBank.setAttribute("aria-valuenow", energy);
   storageNote.textContent = game.feedback;
+  activeCountLabel.textContent = `${activeSystems.length} / ${systemButtons.length} ACTIVE`;
+  activeDrawLabel.textContent = `${activeDraw} kWh DRAW`;
 
   systemButtons.forEach((button) => {
-    const active = game.systems[button.dataset.system].active;
+    const system = game.systems[button.dataset.system];
+    const active = system.active;
     button.classList.toggle("is-on", active);
+    button.classList.toggle("is-critical", system.critical);
     button.setAttribute("aria-pressed", String(active));
     button.querySelector(".system-state").textContent = active ? "ON" : "OFF";
   });

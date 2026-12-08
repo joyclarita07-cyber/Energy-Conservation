@@ -31,16 +31,17 @@
         </div>
 
         <div class="canvas-wrap">
-          <canvas id="game-canvas" aria-label="Nighttime view of a futuristic survival shelter with a central power station and battery storage">
+          <canvas id="game-canvas" aria-label="Nighttime view of a futuristic survival shelter with a movable player, central power station, and battery storage">
             Your browser does not support HTML Canvas.
           </canvas>
+          <div class="interaction-hint" id="interaction-hint" aria-live="polite" hidden></div>
           <div class="scene-tag"><span class="status-dot"></span> HAVEN 07 <span>·</span> NIGHT CYCLE</div>
         </div>
 
         <section class="systems-section" aria-labelledby="systems-heading">
           <div class="section-label">
             <h2 id="systems-heading">POWER SYSTEMS</h2>
-            <span>SELECT TO TOGGLE</span>
+            <span>MOVE: WASD / ARROWS <b>·</b> INTERACT: E</span>
           </div>
           <div class="systems-grid">
             <button class="system-card is-on" type="button" data-system="solar" aria-pressed="true">

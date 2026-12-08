@@ -6,12 +6,38 @@ const batteryBank = document.querySelector(".battery-bank");
 const powerBalance = document.querySelector("#power-balance");
 const storageNote = document.querySelector("#storage-note");
 const systemButtons = document.querySelectorAll(".system-card");
+const interactionHint = document.querySelector("#interaction-hint");
 
 const WORLD = { width: 960, height: 440 };
+const PLAYER = { halfWidth: 13, topOffset: -34, bottomOffset: 16, speed: 175 };
+const keys = new Set();
+const obstacles = [
+  { x: 283, y: 96, width: 394, height: 52 },
+  { x: 300, y: 158, width: 26, height: 157 },
+  { x: 634, y: 158, width: 26, height: 157 },
+  { x: 326, y: 315, width: 125, height: 28 },
+  { x: 509, y: 315, width: 125, height: 28 },
+  { x: 458, y: 159, width: 44, height: 150 },
+  { x: 119, y: 154, width: 12, height: 176 },
+  { x: 106, y: 291, width: 166, height: 37 },
+  { x: 690, y: 183, width: 102, height: 117 },
+  { x: 725, y: 264, width: 41, height: 41 },
+  { x: 46, y: 270, width: 16, height: 64 },
+  { x: 898, y: 270, width: 16, height: 64 },
+];
+const systemStations = [
+  { id: "solar", name: "SOLAR ARRAY", x: 188, y: 352 },
+  { id: "wind", name: "WIND TURBINE", x: 125, y: 139 },
+  { id: "water", name: "WATER RECYCLER", x: 705, y: 282 },
+  { id: "grow", name: "GROW LIGHTS", x: 680, y: 235 },
+  { id: "shield", name: "PERIMETER SHIELD", x: 906, y: 270 },
+];
 const game = {
   lastFrame: 0,
   elapsed: 0,
   battery: 68,
+  player: { x: 480, y: 390, facing: 1, walkTime: 0, moving: false },
+  nearbySystem: null,
   systems: {
     solar: { active: true, power: 18 },
     wind: { active: true, power: 12 },
@@ -47,6 +73,94 @@ function netPower() {
 function update(deltaTime) {
   game.elapsed += deltaTime;
   game.battery = Math.max(0, Math.min(100, game.battery + netPower() * deltaTime / 3600));
+
+  const player = game.player;
+  let dx = 0;
+  let dy = 0;
+  if (keys.has("ArrowLeft") || keys.has("a")) dx -= 1;
+  if (keys.has("ArrowRight") || keys.has("d")) dx += 1;
+  if (keys.has("ArrowUp") || keys.has("w")) dy -= 1;
+  if (keys.has("ArrowDown") || keys.has("s")) dy += 1;
+
+  if (dx || dy) {
+    const length = Math.hypot(dx, dy);
+    dx = (dx / length) * PLAYER.speed * deltaTime;
+    dy = (dy / length) * PLAYER.speed * deltaTime;
+    if (dx) player.facing = Math.sign(dx);
+  }
+
+  player.moving = false;
+  if (dx && canMoveTo(player.x + dx, player.y)) {
+    player.x += dx;
+    player.moving = true;
+  }
+  if (dy && canMoveTo(player.x, player.y + dy)) {
+    player.y += dy;
+    player.moving = true;
+  }
+  if (player.moving) player.walkTime += deltaTime * 10;
+
+  updateNearbySystem();
+}
+
+function canMoveTo(x, y) {
+  if (
+    x - PLAYER.halfWidth < 12 ||
+    x + PLAYER.halfWidth > WORLD.width - 12 ||
+    y + PLAYER.topOffset < 20 ||
+    y + PLAYER.bottomOffset > WORLD.height - 8
+  ) {
+    return false;
+  }
+
+  return !obstacles.some((obstacle) =>
+    x + PLAYER.halfWidth > obstacle.x &&
+    x - PLAYER.halfWidth < obstacle.x + obstacle.width &&
+    y + PLAYER.bottomOffset > obstacle.y &&
+    y + PLAYER.topOffset < obstacle.y + obstacle.height
+  );
+}
+
+function updateNearbySystem() {
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const station of systemStations) {
+    const distance = Math.hypot(game.player.x - station.x, game.player.y - station.y);
+    if (distance < nearestDistance) {
+      nearest = station;
+      nearestDistance = distance;
+    }
+  }
+
+  game.nearbySystem = nearestDistance <= 58 ? nearest : null;
+  if (game.nearbySystem) {
+    const active = game.systems[game.nearbySystem.id].active;
+    const prompt = `${active ? "DEACTIVATE" : "ACTIVATE"} ${game.nearbySystem.name}`;
+    if (interactionHint.dataset.prompt !== prompt) {
+      interactionHint.innerHTML = `<kbd>E</kbd> ${prompt}`;
+      interactionHint.dataset.prompt = prompt;
+    }
+    interactionHint.hidden = false;
+  } else {
+    interactionHint.hidden = true;
+  }
+
+  const nearbyId = game.nearbySystem ? game.nearbySystem.id : null;
+  systemButtons.forEach((button) => {
+    button.classList.toggle("is-nearby", button.dataset.system === nearbyId);
+  });
+}
+
+function interactWithNearbySystem() {
+  if (!game.nearbySystem) return;
+  const system = game.systems[game.nearbySystem.id];
+  system.active = !system.active;
+  updateHud();
+  updateNearbySystem();
+}
+
+function normalizeKey(key) {
+  return key.length === 1 ? key.toLowerCase() : key;
 }
 
 function drawBackground() {
@@ -437,6 +551,65 @@ function drawDecorations() {
   });
 }
 
+function drawPlayer() {
+  const { player } = game;
+  const step = player.moving ? Math.sin(player.walkTime) * 3 : 0;
+  context.save();
+  context.translate(player.x, player.y);
+  context.scale(player.facing, 1);
+
+  context.fillStyle = "rgba(0, 0, 0, .45)";
+  context.beginPath();
+  context.ellipse(0, 16, 13, 4, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#b77e55";
+  context.beginPath();
+  context.roundRect(-12, -9, 7, 16, 2);
+  context.fill();
+  context.fillStyle = "#e2a36e";
+  context.beginPath();
+  context.roundRect(-8, -11 + step, 6, 14, 2);
+  context.roundRect(2, -11 - step, 6, 14, 2);
+  context.fill();
+  context.fillStyle = "#273a43";
+  context.fillRect(-9, 1 + step, 7, 13);
+  context.fillRect(2, 1 - step, 7, 13);
+  context.fillStyle = "#9bd7c4";
+  context.fillRect(-10, 12 + step, 9, 3);
+  context.fillRect(1, 12 - step, 9, 3);
+
+  context.fillStyle = "#318d88";
+  context.beginPath();
+  context.roundRect(-10, -20, 20, 18, 5);
+  context.fill();
+  context.strokeStyle = "#78d8c4";
+  context.lineWidth = 1.5;
+  context.stroke();
+  context.fillStyle = "#18353b";
+  context.fillRect(-2, -17, 7, 3);
+
+  context.strokeStyle = "#e5b184";
+  context.lineWidth = 3;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(-8, -15); context.lineTo(-12, -7 - step);
+  context.moveTo(8, -15); context.lineTo(12, -7 + step);
+  context.stroke();
+
+  context.fillStyle = "#c4e7d8";
+  context.beginPath();
+  context.arc(0, -26, 8, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#294750";
+  context.beginPath();
+  context.arc(2, -26, 5.5, -Math.PI / 2, Math.PI / 2);
+  context.fill();
+  context.fillStyle = "#7debd2";
+  context.fillRect(4, -28, 2, 4);
+  context.restore();
+}
+
 function render() {
   context.clearRect(0, 0, WORLD.width, WORLD.height);
   drawBackground();
@@ -450,6 +623,7 @@ function render() {
   drawBatteryBank(377, game.battery);
   drawBatteryBank(519, game.battery);
   drawDecorations();
+  drawPlayer();
 }
 
 function updateHud() {
@@ -496,11 +670,27 @@ function init() {
       const system = game.systems[button.dataset.system];
       system.active = !system.active;
       updateHud();
+      updateNearbySystem();
     });
   });
 
+  const movementKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "a", "d", "s", "w"];
+  window.addEventListener("keydown", (event) => {
+    const key = normalizeKey(event.key);
+    if (movementKeys.includes(key)) {
+      event.preventDefault();
+      keys.add(key);
+    } else if (key === "e" && !event.repeat) {
+      event.preventDefault();
+      interactWithNearbySystem();
+    }
+  });
+  window.addEventListener("keyup", (event) => keys.delete(normalizeKey(event.key)));
+  window.addEventListener("blur", () => keys.clear());
+
   resizeCanvas();
   updateHud();
+  updateNearbySystem();
   window.requestAnimationFrame(gameLoop);
 }
 

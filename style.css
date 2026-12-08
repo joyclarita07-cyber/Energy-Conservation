@@ -185,6 +185,40 @@ h1 {
   color: #466167;
 }
 
+.interaction-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 1;
+  padding: 8px 10px;
+  border: 1px solid rgba(98, 219, 194, .36);
+  border-radius: 4px;
+  background: rgba(8, 21, 27, .88);
+  color: #b6eadd;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  box-shadow: 0 0 18px rgba(48, 203, 169, .12);
+  backdrop-filter: blur(5px);
+}
+
+.interaction-hint[hidden] {
+  display: none;
+}
+
+.interaction-hint kbd {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  place-items: center;
+  border: 1px solid #3c8880;
+  border-radius: 3px;
+  background: #153a39;
+  color: #8ef0d2;
+  font: inherit;
+}
+
 .systems-section {
   padding: 15px 0 13px;
   border-bottom: 1px solid #1d353c;
@@ -237,6 +271,11 @@ h1 {
   transform: translateY(-1px);
   border-color: #3b686a;
   background: #162d34;
+}
+
+.system-card.is-nearby {
+  border-color: #64cdb0;
+  box-shadow: 0 0 0 1px rgba(100, 205, 176, .13), 0 0 18px rgba(74, 199, 161, .08);
 }
 
 .system-card:focus-visible {
@@ -474,6 +513,13 @@ h1 {
   .scene-tag {
     right: 7px;
     bottom: 7px;
+    padding: 6px 7px;
+    font-size: 7px;
+  }
+
+  .interaction-hint {
+    bottom: 7px;
+    left: 7px;
     padding: 6px 7px;
     font-size: 7px;
   }

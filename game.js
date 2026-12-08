@@ -1,25 +1,32 @@
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
-const dayLabel = document.querySelector("#day-label");
-const energyFill = document.querySelector("#energy-fill");
-const energyLabel = document.querySelector("#energy-label");
+const batteryFill = document.querySelector("#battery-fill");
+const batteryLabel = document.querySelector("#battery-label");
+const batteryBank = document.querySelector(".battery-bank");
+const powerBalance = document.querySelector("#power-balance");
+const storageNote = document.querySelector("#storage-note");
+const systemButtons = document.querySelectorAll(".system-card");
 
-const WORLD = { width: 960, height: 600 };
-const keys = new Set();
+const WORLD = { width: 960, height: 440 };
 const game = {
   lastFrame: 0,
   elapsed: 0,
-  day: 1,
-  energy: 82,
-  player: { x: 470, y: 390, speed: 190, facing: 1 },
+  battery: 68,
+  systems: {
+    solar: { active: true, power: 18 },
+    wind: { active: true, power: 12 },
+    water: { active: true, power: -5 },
+    grow: { active: true, power: -8 },
+    shield: { active: true, power: -7 },
+  },
 };
 
-const trees = [
-  { x: 84, y: 182, size: 1.15 }, { x: 200, y: 112, size: 0.9 },
-  { x: 348, y: 154, size: 1.05 }, { x: 594, y: 112, size: 0.92 },
-  { x: 788, y: 166, size: 1.12 }, { x: 900, y: 105, size: 0.88 },
-  { x: 140, y: 454, size: 0.82 }, { x: 827, y: 453, size: 0.85 },
-];
+const stars = Array.from({ length: 46 }, (_, index) => ({
+  x: (index * 197 + 61) % WORLD.width,
+  y: (index * 83 + 19) % 205,
+  radius: index % 7 === 0 ? 1.5 : 0.8,
+  phase: (index % 9) * 0.7,
+}));
 
 function resizeCanvas() {
   const pixelRatio = window.devicePixelRatio || 1;
@@ -31,204 +38,446 @@ function resizeCanvas() {
   );
 }
 
+function netPower() {
+  return Object.values(game.systems).reduce(
+    (total, system) => total + (system.active ? system.power : 0), 0
+  );
+}
+
 function update(deltaTime) {
-  const { player } = game;
-  let dx = 0;
-  let dy = 0;
-  if (keys.has("ArrowLeft") || keys.has("a")) dx -= 1;
-  if (keys.has("ArrowRight") || keys.has("d")) dx += 1;
-  if (keys.has("ArrowUp") || keys.has("w")) dy -= 1;
-  if (keys.has("ArrowDown") || keys.has("s")) dy += 1;
-
-  if (dx || dy) {
-    const length = Math.hypot(dx, dy);
-    player.x += (dx / length) * player.speed * deltaTime;
-    player.y += (dy / length) * player.speed * deltaTime;
-    if (dx) player.facing = Math.sign(dx);
-  }
-
-  player.x = Math.max(34, Math.min(WORLD.width - 34, player.x));
-  player.y = Math.max(250, Math.min(WORLD.height - 44, player.y));
   game.elapsed += deltaTime;
+  game.battery = Math.max(0, Math.min(100, game.battery + netPower() * deltaTime / 3600));
 }
 
 function drawBackground() {
-  const sky = context.createLinearGradient(0, 0, 0, 300);
-  sky.addColorStop(0, "#b8e4df");
-  sky.addColorStop(1, "#e1edcf");
+  const sky = context.createLinearGradient(0, 0, 0, WORLD.height);
+  sky.addColorStop(0, "#10262f");
+  sky.addColorStop(.58, "#0b1b23");
+  sky.addColorStop(1, "#071218");
   context.fillStyle = sky;
   context.fillRect(0, 0, WORLD.width, WORLD.height);
 
-  context.fillStyle = "#a9cdb0";
+  stars.forEach((star) => {
+    const shimmer = .48 + Math.sin(game.elapsed * 1.4 + star.phase) * .22;
+    context.globalAlpha = shimmer;
+    context.fillStyle = "#b5e6db";
+    context.beginPath();
+    context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    context.fill();
+  });
+  context.globalAlpha = 1;
+
+  context.fillStyle = "#10242b";
   context.beginPath();
-  context.moveTo(0, 237);
-  context.quadraticCurveTo(250, 182, 475, 230);
-  context.quadraticCurveTo(745, 172, 960, 222);
-  context.lineTo(960, 345);
-  context.lineTo(0, 345);
+  context.moveTo(0, 265);
+  context.lineTo(115, 196);
+  context.lineTo(218, 263);
+  context.lineTo(350, 181);
+  context.lineTo(478, 259);
+  context.lineTo(608, 198);
+  context.lineTo(766, 265);
+  context.lineTo(870, 207);
+  context.lineTo(960, 252);
+  context.lineTo(960, 390);
+  context.lineTo(0, 390);
+  context.closePath();
   context.fill();
 
-  context.fillStyle = "#cfdbad";
-  context.beginPath();
-  context.moveTo(0, 272);
-  context.quadraticCurveTo(280, 228, 490, 276);
-  context.quadraticCurveTo(725, 235, 960, 269);
-  context.lineTo(960, 600);
-  context.lineTo(0, 600);
-  context.fill();
+  context.fillStyle = "#0b1a20";
+  context.fillRect(0, 348, WORLD.width, 92);
+  context.strokeStyle = "rgba(70, 139, 137, .13)";
+  context.lineWidth = 1;
+  for (let x = 0; x <= WORLD.width; x += 48) {
+    context.beginPath();
+    context.moveTo(x, 350);
+    context.lineTo(x, WORLD.height);
+    context.stroke();
+  }
+  for (let y = 360; y <= WORLD.height; y += 24) {
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(WORLD.width, y);
+    context.stroke();
+  }
 
-  context.fillStyle = "#83b9b0";
+  context.fillStyle = "rgba(72, 196, 176, .08)";
+  context.fillRect(0, 346, WORLD.width, 2);
+}
+
+function drawGlow(x, y, radius, color, strength) {
+  const glow = context.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, color);
+  glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+  context.globalAlpha = strength;
+  context.fillStyle = glow;
+  context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  context.globalAlpha = 1;
+}
+
+function drawShelter() {
+  context.save();
+  context.shadowColor = "rgba(42, 153, 150, .13)";
+  context.shadowBlur = 22;
+  context.fillStyle = "#132b33";
   context.beginPath();
-  context.moveTo(0, 406);
-  context.quadraticCurveTo(130, 382, 258, 411);
-  context.lineTo(258, 600);
-  context.lineTo(0, 600);
+  context.moveTo(283, 142);
+  context.lineTo(354, 96);
+  context.lineTo(606, 96);
+  context.lineTo(677, 142);
+  context.lineTo(677, 349);
+  context.lineTo(283, 349);
+  context.closePath();
   context.fill();
-  context.fillStyle = "rgba(255,255,255,.32)";
-  for (let i = 0; i < 5; i += 1) {
-    context.fillRect(28 + i * 44, 454 + (i % 2) * 32, 24, 2);
+  context.restore();
+
+  context.strokeStyle = "#315158";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(283, 142);
+  context.lineTo(354, 96);
+  context.lineTo(606, 96);
+  context.lineTo(677, 142);
+  context.lineTo(677, 349);
+  context.lineTo(283, 349);
+  context.closePath();
+  context.stroke();
+
+  context.fillStyle = "#0d2028";
+  context.fillRect(300, 158, 360, 185);
+  context.strokeStyle = "#25444a";
+  context.lineWidth = 1;
+  context.strokeRect(300, 158, 360, 185);
+
+  context.fillStyle = "#1d3c42";
+  context.fillRect(326, 177, 115, 112);
+  context.fillRect(519, 177, 115, 112);
+  context.fillStyle = "#0b1b22";
+  context.fillRect(332, 183, 103, 100);
+  context.fillRect(525, 183, 103, 100);
+  context.strokeStyle = "rgba(111, 213, 201, .34)";
+  context.strokeRect(332, 183, 103, 100);
+  context.strokeRect(525, 183, 103, 100);
+
+  context.fillStyle = "rgba(73, 185, 176, .12)";
+  context.fillRect(337, 188, 94, 90);
+  context.fillRect(530, 188, 93, 90);
+
+  context.fillStyle = "#385961";
+  context.fillRect(292, 143, 376, 6);
+  context.fillStyle = "#64cfc4";
+  context.fillRect(311, 145, 24, 2);
+  context.fillRect(625, 145, 24, 2);
+
+  context.strokeStyle = "#2b5960";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(298, 322); context.lineTo(661, 322);
+  context.moveTo(312, 339); context.lineTo(648, 339);
+  context.stroke();
+
+  context.fillStyle = "#172f35";
+  context.fillRect(296, 349, 369, 9);
+  context.fillStyle = "#59bdb2";
+  context.fillRect(449, 354, 62, 3);
+}
+
+function drawWindTurbine() {
+  const active = game.systems.wind.active;
+  const color = active ? "#75d9cf" : "#536a70";
+  drawGlow(125, 137, 55, active ? "rgba(47, 183, 190, .34)" : "rgba(50, 75, 81, .12)", active ? .7 : .35);
+
+  context.strokeStyle = "#49666b";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(125, 151);
+  context.lineTo(125, 329);
+  context.stroke();
+
+  context.save();
+  context.translate(125, 139);
+  context.rotate(game.elapsed * (active ? .45 : .08));
+  context.fillStyle = color;
+  for (let blade = 0; blade < 3; blade += 1) {
+    context.rotate(Math.PI * 2 / 3);
+    context.beginPath();
+    context.moveTo(0, -5);
+    context.quadraticCurveTo(8, -31, 4, -56);
+    context.quadraticCurveTo(-3, -34, -3, -5);
+    context.closePath();
+    context.fill();
+  }
+  context.beginPath();
+  context.arc(0, 0, 6, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+}
+
+function drawSolarArray() {
+  const active = game.systems.solar.active;
+  drawGlow(197, 321, 78, active ? "rgba(41, 175, 193, .25)" : "rgba(45, 70, 77, .08)", active ? .8 : .3);
+  context.fillStyle = "#142a31";
+  context.beginPath();
+  context.moveTo(106, 291);
+  context.lineTo(253, 291);
+  context.lineTo(272, 326);
+  context.lineTo(123, 326);
+  context.closePath();
+  context.fill();
+  context.fillStyle = active ? "#246a79" : "#253c43";
+  context.beginPath();
+  context.moveTo(114, 295);
+  context.lineTo(249, 295);
+  context.lineTo(264, 321);
+  context.lineTo(128, 321);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = active ? "rgba(122, 224, 220, .75)" : "#41575d";
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(157, 295); context.lineTo(168, 321);
+  context.moveTo(202, 295); context.lineTo(211, 321);
+  context.moveTo(119, 308); context.lineTo(257, 308);
+  context.stroke();
+  context.strokeStyle = "#65777a";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(172, 326); context.lineTo(168, 342);
+  context.moveTo(223, 326); context.lineTo(229, 342);
+  context.stroke();
+}
+
+function drawWaterRecycler() {
+  const active = game.systems.water.active;
+  drawGlow(741, 292, 54, active ? "rgba(66, 177, 194, .24)" : "rgba(45, 70, 77, .08)", active ? .7 : .3);
+  context.strokeStyle = active ? "#4eb4c2" : "#465b60";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(681, 320);
+  context.lineTo(705, 320);
+  context.lineTo(705, 281);
+  context.lineTo(727, 281);
+  context.moveTo(764, 281);
+  context.lineTo(787, 281);
+  context.lineTo(787, 319);
+  context.lineTo(812, 319);
+  context.stroke();
+  context.fillStyle = "#142e36";
+  context.beginPath();
+  context.roundRect(725, 264, 41, 41, 5);
+  context.fill();
+  context.strokeStyle = active ? "#5ac5c7" : "#465b60";
+  context.lineWidth = 2;
+  context.stroke();
+  context.fillStyle = active ? "#54c9ce" : "#53676b";
+  context.beginPath();
+  context.arc(745, 284, 9, game.elapsed, game.elapsed + Math.PI * 1.6);
+  context.stroke();
+  context.fillStyle = "#74bfc0";
+  context.fillRect(738, 317, 14, 17);
+}
+
+function drawGrowRack() {
+  const active = game.systems.grow.active;
+  drawGlow(785, 229, 58, active ? "rgba(122, 208, 126, .18)" : "rgba(45, 70, 77, .06)", active ? .65 : .25);
+  context.fillStyle = "#172f35";
+  context.fillRect(690, 183, 102, 117);
+  context.strokeStyle = "#345158";
+  context.lineWidth = 2;
+  context.strokeRect(690, 183, 102, 117);
+  context.strokeStyle = "#52676a";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(695, 220); context.lineTo(787, 220);
+  context.moveTo(695, 261); context.lineTo(787, 261);
+  context.stroke();
+
+  const plantColor = active ? "#82d58e" : "#536d62";
+  [[711, 213], [737, 213], [764, 213], [711, 254], [737, 254], [764, 254]].forEach(([x, y], index) => {
+    context.strokeStyle = plantColor;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x, y - 11);
+    context.moveTo(x, y - 7);
+    context.quadraticCurveTo(x - 9, y - 15, x - 8, y - 7);
+    context.moveTo(x, y - 9);
+    context.quadraticCurveTo(x + 9, y - 17, x + 8, y - 8);
+    context.stroke();
+    context.fillStyle = index % 2 ? "#37705b" : "#315c50";
+    context.fillRect(x - 9, y, 18, 4);
+  });
+  if (active) {
+    context.fillStyle = "rgba(172, 237, 135, .65)";
+    context.fillRect(700, 222, 82, 2);
+    context.fillRect(700, 263, 82, 2);
   }
 }
 
-function drawTree(x, y, size) {
+function drawShield() {
+  const active = game.systems.shield.active;
   context.save();
-  context.translate(x, y);
-  context.scale(size, size);
-  context.fillStyle = "#705c43";
-  context.fillRect(-6, 8, 12, 42);
-  context.fillStyle = "#527b59";
+  context.strokeStyle = active ? "rgba(86, 201, 220, .34)" : "rgba(77, 104, 111, .14)";
+  context.lineWidth = 2;
+  context.setLineDash([5, 7]);
   context.beginPath();
-  context.arc(0, -5, 28, 0, Math.PI * 2);
-  context.arc(-17, 7, 20, 0, Math.PI * 2);
-  context.arc(17, 9, 19, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#719267";
-  context.beginPath();
-  context.arc(-8, -14, 12, 0, Math.PI * 2);
-  context.fill();
+  context.ellipse(480, 263, 426, 182, 0, Math.PI, Math.PI * 2);
+  context.stroke();
+  context.setLineDash([]);
   context.restore();
+
+  [54, 906].forEach((x) => {
+    drawGlow(x, 288, 33, active ? "rgba(60, 184, 209, .28)" : "rgba(45, 70, 77, .08)", active ? .75 : .3);
+    context.fillStyle = "#203b43";
+    context.fillRect(x - 8, 278, 16, 56);
+    context.fillStyle = active ? "#61d5df" : "#52686d";
+    context.beginPath();
+    context.arc(x, 278, 8, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = active ? "rgba(97, 213, 223, .65)" : "#53676b";
+    context.fillRect(x - 2, 286, 4, 33);
+  });
 }
 
-function drawCabin() {
-  context.fillStyle = "rgba(61, 76, 53, .16)";
+function drawPowerCore() {
+  const activeCount = Object.values(game.systems).filter((system) => system.active).length;
+  const strength = .35 + activeCount * .13;
+  drawGlow(480, 240, 145, `rgba(51, 210, 192, ${Math.min(.3, strength * .28)})`, .9);
+
+  context.fillStyle = "#10252c";
   context.beginPath();
-  context.ellipse(667, 366, 110, 20, 0, 0, Math.PI * 2);
+  context.roundRect(453, 159, 54, 173, 13);
+  context.fill();
+  context.strokeStyle = "#43767a";
+  context.lineWidth = 2;
+  context.stroke();
+
+  context.fillStyle = "#193941";
+  context.beginPath();
+  context.roundRect(463, 177, 34, 135, 14);
   context.fill();
 
-  context.fillStyle = "#b87950";
-  context.fillRect(580, 266, 166, 100);
-  context.fillStyle = "#f0d7a8";
-  context.fillRect(594, 283, 138, 83);
-  context.fillStyle = "#bf8056";
+  for (let ring = 0; ring < 4; ring += 1) {
+    const y = 198 + ring * 31;
+    context.strokeStyle = `rgba(104, 230, 207, ${.25 + strength * .27})`;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.ellipse(480, y, 23 + Math.sin(game.elapsed * 1.5 + ring) * 2, 7, 0, 0, Math.PI * 2);
+    context.stroke();
+  }
+  context.fillStyle = "#b6ffe6";
+  context.shadowColor = "#54e1c4";
+  context.shadowBlur = 18;
   context.beginPath();
-  context.moveTo(565, 274);
-  context.lineTo(663, 205);
-  context.lineTo(760, 274);
-  context.closePath();
+  context.arc(480, 241, 11 + Math.sin(game.elapsed * 2) * 1.5, 0, Math.PI * 2);
   context.fill();
-  context.fillStyle = "#6d6651";
-  context.beginPath();
-  context.moveTo(591, 269);
-  context.lineTo(663, 219);
-  context.lineTo(734, 269);
-  context.closePath();
-  context.fill();
+  context.shadowBlur = 0;
 
-  context.fillStyle = "#776048";
-  context.fillRect(645, 310, 35, 56);
-  context.fillStyle = "#efd08a";
-  context.beginPath();
-  context.arc(672, 340, 2, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#79aaa3";
-  context.fillRect(600, 292, 27, 24);
-  context.fillRect(698, 292, 27, 24);
-  context.strokeStyle = "#f6e8c5";
+  context.strokeStyle = "#387179";
   context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(613, 292); context.lineTo(613, 316);
-  context.moveTo(600, 304); context.lineTo(627, 304);
-  context.moveTo(711, 292); context.lineTo(711, 316);
-  context.moveTo(698, 304); context.lineTo(725, 304);
+  context.moveTo(480, 159); context.lineTo(480, 142);
+  context.moveTo(453, 244); context.lineTo(431, 244);
+  context.moveTo(507, 244); context.lineTo(529, 244);
+  context.moveTo(480, 332); context.lineTo(480, 349);
   context.stroke();
-
-  context.fillStyle = "#354e53";
-  context.fillRect(665, 230, 18, 30);
-  context.fillStyle = "#dbe6ca";
-  context.fillRect(664, 226, 20, 5);
+  context.fillStyle = "#77d9ca";
+  context.font = "700 8px Segoe UI, sans-serif";
+  context.textAlign = "center";
+  context.fillText("CORE", 480, 352);
 }
 
-function drawSolarPanels() {
-  context.save();
-  context.translate(331, 337);
-  context.fillStyle = "rgba(61, 76, 53, .15)";
+function drawBatteryBank(x, percent) {
+  context.fillStyle = "#10252b";
+  context.strokeStyle = "#31545a";
+  context.lineWidth = 1.5;
   context.beginPath();
-  context.ellipse(0, 42, 75, 12, 0, 0, Math.PI * 2);
+  context.roundRect(x, 300, 64, 40, 4);
   context.fill();
-  context.fillStyle = "#547a79";
-  context.beginPath();
-  context.moveTo(-62, -5); context.lineTo(50, -5);
-  context.lineTo(64, 34); context.lineTo(-49, 34);
-  context.closePath();
-  context.fill();
-  context.strokeStyle = "#a6cbc0";
+  context.stroke();
+  context.fillStyle = "#31545a";
+  context.fillRect(x + 25, 295, 14, 5);
+
+  const count = 5;
+  const cellGap = 3;
+  const cellWidth = 9;
+  const filled = Math.round(percent / 100 * count);
+  for (let index = 0; index < count; index += 1) {
+    context.fillStyle = index < filled ? "#55cba8" : "#203940";
+    context.fillRect(x + 7 + index * (cellWidth + cellGap), 311, cellWidth, 18);
+  }
+}
+
+function drawDecorations() {
+  const ledPositions = [25, 47, 76, 885, 913, 936];
+  ledPositions.forEach((x, index) => {
+    context.fillStyle = index % 2 ? "#24666b" : "#397d78";
+    context.fillRect(x, 366 + (index % 2) * 4, 8, 2);
+  });
+
+  context.strokeStyle = "#28454a";
   context.lineWidth = 2;
   context.beginPath();
-  context.moveTo(-23, -5); context.lineTo(-12, 34);
-  context.moveTo(15, -5); context.lineTo(24, 34);
-  context.moveTo(-56, 14); context.lineTo(57, 14);
+  context.moveTo(267, 341); context.lineTo(286, 341); context.lineTo(286, 317);
+  context.moveTo(674, 337); context.lineTo(685, 337); context.lineTo(685, 324);
   context.stroke();
-  context.strokeStyle = "#806c50";
-  context.lineWidth = 4;
-  context.beginPath();
-  context.moveTo(-5, 34); context.lineTo(-11, 48);
-  context.moveTo(33, 34); context.lineTo(39, 48);
-  context.stroke();
-  context.restore();
-}
 
-function drawPlayer() {
-  const { player } = game;
-  const bob = keys.size ? Math.sin(game.elapsed * 13) * 2 : 0;
-  context.save();
-  context.translate(player.x, player.y + bob);
-  context.scale(player.facing, 1);
-  context.fillStyle = "rgba(61, 76, 53, .18)";
-  context.beginPath();
-  context.ellipse(0, 19, 18, 6, 0, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#e9c28d";
-  context.beginPath();
-  context.arc(0, -13, 10, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#526c55";
-  context.beginPath();
-  context.arc(0, -17, 11, Math.PI, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#55796b";
-  context.beginPath();
-  context.roundRect(-12, -3, 24, 25, 7);
-  context.fill();
-  context.fillStyle = "#3e5e55";
-  context.fillRect(-10, 17, 8, 12);
-  context.fillRect(3, 17, 8, 12);
-  context.restore();
+  context.fillStyle = "#182f32";
+  [32, 67, 879, 927].forEach((x, index) => {
+    context.fillRect(x, 326 - (index % 2) * 8, 17, 18 + (index % 2) * 8);
+    context.strokeStyle = "#2f5c55";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x + 3, 326 - (index % 2) * 8);
+    context.lineTo(x + 3, 320 - (index % 2) * 8);
+    context.moveTo(x + 8, 326 - (index % 2) * 8);
+    context.lineTo(x + 8, 316 - (index % 2) * 8);
+    context.moveTo(x + 13, 326 - (index % 2) * 8);
+    context.lineTo(x + 13, 320 - (index % 2) * 8);
+    context.stroke();
+  });
 }
 
 function render() {
   context.clearRect(0, 0, WORLD.width, WORLD.height);
   drawBackground();
-  trees.filter((tree) => tree.y < 300).forEach((tree) => drawTree(tree.x, tree.y, tree.size));
-  drawCabin();
-  drawSolarPanels();
-  trees.filter((tree) => tree.y >= 300).forEach((tree) => drawTree(tree.x, tree.y, tree.size));
-  drawPlayer();
+  drawShield();
+  drawShelter();
+  drawWindTurbine();
+  drawSolarArray();
+  drawGrowRack();
+  drawWaterRecycler();
+  drawPowerCore();
+  drawBatteryBank(377, game.battery);
+  drawBatteryBank(519, game.battery);
+  drawDecorations();
 }
 
 function updateHud() {
-  dayLabel.textContent = String(game.day).padStart(2, "0");
-  energyFill.style.width = `${game.energy}%`;
-  energyLabel.textContent = `${game.energy}%`;
+  const battery = Math.round(game.battery * 10) / 10;
+  const balance = netPower();
+  const sign = balance > 0 ? "+" : balance < 0 ? "−" : "";
+
+  batteryFill.style.width = `${game.battery}%`;
+  batteryFill.classList.toggle("is-low", game.battery < 20);
+  batteryLabel.textContent = battery.toFixed(1);
+  batteryBank.setAttribute("aria-valuenow", battery.toFixed(1));
+  powerBalance.innerHTML = `${sign}${Math.abs(balance)} <small>kW</small>`;
+  powerBalance.classList.toggle("is-negative", balance < 0);
+
+  if (balance > 0) {
+    storageNote.textContent = "SURPLUS POWER CHARGING RESERVE";
+  } else if (balance < 0) {
+    storageNote.textContent = "BATTERY SUPPORTING SHELTER LOAD";
+  } else {
+    storageNote.textContent = "GRID BALANCED · RESERVE HOLDING";
+  }
+
+  systemButtons.forEach((button) => {
+    const active = game.systems[button.dataset.system].active;
+    button.classList.toggle("is-on", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.querySelector(".system-state").textContent = active ? "ON" : "OFF";
+  });
 }
 
 function gameLoop(timestamp) {
@@ -236,23 +485,20 @@ function gameLoop(timestamp) {
   game.lastFrame = timestamp;
   update(deltaTime);
   render();
+  updateHud();
   window.requestAnimationFrame(gameLoop);
 }
 
 function init() {
   window.addEventListener("resize", resizeCanvas);
-  window.addEventListener("keydown", (event) => {
-    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(key)) {
-      event.preventDefault();
-    }
-    keys.add(key);
+  systemButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const system = game.systems[button.dataset.system];
+      system.active = !system.active;
+      updateHud();
+    });
   });
-  window.addEventListener("keyup", (event) => {
-    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    keys.delete(key);
-  });
-  window.addEventListener("blur", () => keys.clear());
+
   resizeCanvas();
   updateHud();
   window.requestAnimationFrame(gameLoop);

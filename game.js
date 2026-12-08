@@ -2,6 +2,7 @@ const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 const batteryFill = document.querySelector("#battery-fill");
 const batteryLabel = document.querySelector("#battery-label");
+const batteryPercentLabel = document.querySelector("#battery-percent");
 const batteryBank = document.querySelector(".battery-bank");
 const availableEnergyLabel = document.querySelector("#available-energy");
 const activeCountLabel = document.querySelector("#active-count");
@@ -9,6 +10,9 @@ const activeDrawLabel = document.querySelector("#active-draw");
 const storageNote = document.querySelector("#storage-note");
 const systemButtons = document.querySelectorAll(".system-card");
 const interactionHint = document.querySelector("#interaction-hint");
+const emergencyWarning = document.querySelector("#emergency-warning");
+const emergencyMessage = document.querySelector("#emergency-message");
+const survivalTimer = document.querySelector("#survival-timer");
 
 const WORLD = { width: 960, height: 440 };
 const MAX_ENERGY = 100;
@@ -38,6 +42,7 @@ const systemStations = [
 const game = {
   lastFrame: 0,
   elapsed: 0,
+  lastTimerSecond: -1,
   energy: MAX_ENERGY,
   feedback: "SWITCH SYSTEMS OFF TO RESTORE ENERGY",
   player: { x: 480, y: 390, facing: 1, walkTime: 0, moving: false },
@@ -653,17 +658,28 @@ function render() {
 
 function updateHud() {
   const energy = game.energy.toFixed(1);
+  const batteryPercent = Math.round(game.energy / MAX_ENERGY * 100);
   const activeSystems = Object.values(game.systems).filter((system) => system.active);
   const activeDraw = activeSystems.reduce((total, system) => total + system.energyUse, 0);
 
-  batteryFill.style.width = `${game.energy / MAX_ENERGY * 100}%`;
+  batteryFill.style.width = `${batteryPercent}%`;
   batteryFill.classList.toggle("is-low", game.energy < 20);
   batteryLabel.textContent = energy;
+  batteryPercentLabel.textContent = `${batteryPercent}%`;
   availableEnergyLabel.textContent = energy;
   batteryBank.setAttribute("aria-valuenow", energy);
   storageNote.textContent = game.feedback;
   activeCountLabel.textContent = `${activeSystems.length} / ${systemButtons.length} ACTIVE`;
   activeDrawLabel.textContent = `${activeDraw} kWh DRAW`;
+
+  const warnings = [];
+  if (batteryPercent <= 20) warnings.push(`LOW ENERGY · ${batteryPercent}% REMAINING`);
+  const offlineCritical = Object.values(game.systems)
+    .filter((system) => system.critical && !system.active)
+    .map((system) => `${system.name} OFFLINE`);
+  warnings.push(...offlineCritical);
+  emergencyMessage.textContent = warnings.join(" · ");
+  emergencyWarning.hidden = warnings.length === 0;
 
   systemButtons.forEach((button) => {
     const system = game.systems[button.dataset.system];
@@ -671,14 +687,24 @@ function updateHud() {
     button.classList.toggle("is-on", active);
     button.classList.toggle("is-critical", system.critical);
     button.setAttribute("aria-pressed", String(active));
-    button.querySelector(".system-state").textContent = active ? "ON" : "OFF";
+    button.querySelector(".system-state-label").textContent = active ? "ONLINE" : "OFFLINE";
   });
+}
+
+function updateSurvivalTimer() {
+  const totalSeconds = Math.floor(game.elapsed);
+  if (totalSeconds === game.lastTimerSecond) return;
+  game.lastTimerSecond = totalSeconds;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  survivalTimer.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 function gameLoop(timestamp) {
   const deltaTime = Math.min((timestamp - game.lastFrame) / 1000 || 0, 0.05);
   game.lastFrame = timestamp;
   update(deltaTime);
+  updateSurvivalTimer();
   render();
   window.requestAnimationFrame(gameLoop);
 }
@@ -707,6 +733,7 @@ function init() {
 
   resizeCanvas();
   updateHud();
+  updateSurvivalTimer();
   updateNearbySystem();
   window.requestAnimationFrame(gameLoop);
 }

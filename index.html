@@ -15,7 +15,10 @@
           <span class="brand-mark" aria-hidden="true">H</span>
           <span>HAVEN <span class="brand-divider">/</span> SURVIVAL GRID</span>
         </a>
-        <div class="topbar-status"><span class="status-dot"></span> SYSTEMS NOMINAL <span class="header-divider">|</span> DAY <span id="day-label">01</span></div>
+        <div class="topbar-status">
+          <span class="status-dot"></span> HAVEN 07 ONLINE <span class="header-divider">|</span> DAY <span id="day-label">01</span>
+          <span class="header-divider">|</span> SURVIVAL <time id="survival-timer">00:00</time>
+        </div>
       </header>
 
       <section class="game-panel" aria-label="Haven 07 survival shelter">
@@ -34,6 +37,10 @@
           <canvas id="game-canvas" aria-label="Nighttime view of a futuristic survival shelter with a movable player, central power station, and battery storage">
             Your browser does not support HTML Canvas.
           </canvas>
+          <div class="emergency-warning" id="emergency-warning" role="alert" aria-live="assertive" hidden>
+            <span class="warning-icon" aria-hidden="true">!</span>
+            <span id="emergency-message"></span>
+          </div>
           <div class="interaction-hint" id="interaction-hint" aria-live="polite" hidden></div>
           <div class="scene-tag"><span class="status-dot"></span> HAVEN 07 <span>·</span> NIGHT CYCLE</div>
         </div>
@@ -50,27 +57,27 @@
             <button class="system-card is-on is-critical" type="button" data-system="oxygen" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">O₂</span>
               <span class="system-copy"><strong>Oxygen generator <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>DRAW · 18 kWh</small></span>
-              <span class="system-state">ON</span>
+              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">ONLINE</span></span>
             </button>
             <button class="system-card is-on" type="button" data-system="lighting" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">☼</span>
               <span class="system-copy"><strong>Lighting system</strong><small>DRAW · 14 kWh</small></span>
-              <span class="system-state">ON</span>
+              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">ONLINE</span></span>
             </button>
             <button class="system-card" type="button" data-system="heating" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">♨</span>
               <span class="system-copy"><strong>Heating system</strong><small>DRAW · 26 kWh</small></span>
-              <span class="system-state">OFF</span>
+              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">OFFLINE</span></span>
             </button>
             <button class="system-card" type="button" data-system="communications" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">⌖</span>
               <span class="system-copy"><strong>Communication system</strong><small>DRAW · 18 kWh</small></span>
-              <span class="system-state">OFF</span>
+              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">OFFLINE</span></span>
             </button>
             <button class="system-card is-critical" type="button" data-system="security" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">◉</span>
               <span class="system-copy"><strong>Security system <span class="critical-mark" aria-label="critical system" title="Critical system">!</span></strong><small>DRAW · 30 kWh</small></span>
-              <span class="system-state">OFF</span>
+              <span class="system-state"><span class="system-indicator" aria-hidden="true"></span><span class="system-state-label">OFFLINE</span></span>
             </button>
           </div>
         </section>
@@ -82,6 +89,7 @@
               <span class="eyebrow">ENERGY RESERVE</span>
               <strong><span id="battery-label">68</span><small> / 100 kWh</small></strong>
             </div>
+            <strong class="battery-percent" id="battery-percent">68%</strong>
           </div>
           <div class="battery-bank" role="progressbar" aria-label="Battery storage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68">
             <span id="battery-fill"></span>

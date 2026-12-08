@@ -77,6 +77,12 @@ body {
   color: #c5d9d4;
 }
 
+.topbar-status time {
+  color: #b6d6d1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+}
+
 .status-dot {
   width: 7px;
   height: 7px;
@@ -179,6 +185,44 @@ h1 {
 
 .scene-tag > span:nth-child(2) {
   color: #466167;
+}
+
+.emergency-warning {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  max-width: min(74%, 440px);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgba(239, 124, 92, .48);
+  border-radius: 5px;
+  background: rgba(57, 25, 26, .91);
+  color: #ffd1b4;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  line-height: 1.4;
+  box-shadow: 0 0 20px rgba(235, 95, 76, .12);
+  backdrop-filter: blur(6px);
+}
+
+.emergency-warning[hidden] {
+  display: none;
+}
+
+.warning-icon {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #d97658;
+  color: #241719;
+  font-size: 11px;
 }
 
 .interaction-hint {
@@ -357,15 +401,33 @@ h1 {
 }
 
 .system-state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-left: auto;
   color: #67d6a1;
   font-size: 7px;
   font-weight: 800;
   letter-spacing: .08em;
+  white-space: nowrap;
 }
 
 .system-card:not(.is-on) .system-state {
   color: #73817f;
+}
+
+.system-indicator {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #67d6a1;
+  box-shadow: 0 0 6px rgba(103, 214, 161, .6);
+}
+
+.system-card:not(.is-on) .system-indicator {
+  background: #687678;
+  box-shadow: none;
 }
 
 .system-card.is-critical {
@@ -422,6 +484,13 @@ h1 {
 .storage-copy strong {
   color: #d1e2db;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.battery-percent {
+  margin-left: auto;
+  color: #78dcb2;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -530,6 +599,10 @@ h1 {
     padding: 0 1px;
   }
 
+  .topbar-status time {
+    letter-spacing: 0;
+  }
+
   .scene-heading {
     min-height: 48px;
   }
@@ -583,6 +656,15 @@ h1 {
   .scene-tag {
     right: 7px;
     bottom: 7px;
+    padding: 6px 7px;
+    font-size: 7px;
+  }
+
+  .emergency-warning {
+    top: 7px;
+    left: 7px;
+    max-width: 82%;
+    gap: 5px;
     padding: 6px 7px;
     font-size: 7px;
   }

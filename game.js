@@ -27,11 +27,11 @@ const obstacles = [
   { x: 898, y: 270, width: 16, height: 64 },
 ];
 const systemStations = [
-  { id: "solar", name: "SOLAR ARRAY", x: 188, y: 352 },
-  { id: "wind", name: "WIND TURBINE", x: 125, y: 139 },
-  { id: "water", name: "WATER RECYCLER", x: 705, y: 282 },
-  { id: "grow", name: "GROW LIGHTS", x: 680, y: 235 },
-  { id: "shield", name: "PERIMETER SHIELD", x: 906, y: 270 },
+  { id: "heating", name: "HEATING SYSTEM", x: 188, y: 352 },
+  { id: "communications", name: "COMMUNICATION SYSTEM", x: 125, y: 139 },
+  { id: "oxygen", name: "OXYGEN GENERATOR", x: 705, y: 282 },
+  { id: "lighting", name: "LIGHTING SYSTEM", x: 680, y: 235 },
+  { id: "security", name: "SECURITY SYSTEM", x: 906, y: 270 },
 ];
 const game = {
   lastFrame: 0,
@@ -41,11 +41,11 @@ const game = {
   player: { x: 480, y: 390, facing: 1, walkTime: 0, moving: false },
   nearbySystem: null,
   systems: {
-    solar: { name: "SOLAR ARRAY", active: false, energyUse: 20 },
-    wind: { name: "WIND TURBINE", active: true, energyUse: 18 },
-    water: { name: "WATER RECYCLER", active: true, energyUse: 14 },
-    grow: { name: "GROW LIGHTS", active: false, energyUse: 24 },
-    shield: { name: "PERIMETER SHIELD", active: false, energyUse: 30 },
+    oxygen: { name: "OXYGEN GENERATOR", active: true, energyUse: 18 },
+    lighting: { name: "LIGHTING SYSTEM", active: true, energyUse: 14 },
+    heating: { name: "HEATING SYSTEM", active: false, energyUse: 26 },
+    communications: { name: "COMMUNICATION SYSTEM", active: false, energyUse: 18 },
+    security: { name: "SECURITY SYSTEM", active: false, energyUse: 30 },
   },
 };
 game.energy = MAX_ENERGY - Object.values(game.systems).reduce(
@@ -308,10 +308,10 @@ function drawShelter() {
   context.fillRect(449, 354, 62, 3);
 }
 
-function drawWindTurbine() {
-  const active = game.systems.wind.active;
-  const color = active ? "#75d9cf" : "#536a70";
-  drawGlow(125, 137, 55, active ? "rgba(47, 183, 190, .34)" : "rgba(50, 75, 81, .12)", active ? .7 : .35);
+function drawCommunicationsSystem() {
+  const active = game.systems.communications.active;
+  const color = active ? "#7edbd5" : "#536a70";
+  drawGlow(125, 137, 58, active ? "rgba(47, 183, 190, .32)" : "rgba(50, 75, 81, .1)", active ? .75 : .3);
 
   context.strokeStyle = "#49666b";
   context.lineWidth = 4;
@@ -322,126 +322,130 @@ function drawWindTurbine() {
 
   context.save();
   context.translate(125, 139);
-  context.rotate(game.elapsed * (active ? .45 : .08));
-  context.fillStyle = color;
-  for (let blade = 0; blade < 3; blade += 1) {
-    context.rotate(Math.PI * 2 / 3);
-    context.beginPath();
-    context.moveTo(0, -5);
-    context.quadraticCurveTo(8, -31, 4, -56);
-    context.quadraticCurveTo(-3, -34, -3, -5);
-    context.closePath();
-    context.fill();
-  }
+  context.strokeStyle = color;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.arc(0, 0, 17, Math.PI * 1.15, Math.PI * 1.85);
+  context.stroke();
+  context.beginPath();
+  context.arc(0, 0, 10, Math.PI * 1.2, Math.PI * 1.8);
+  context.stroke();
+  context.fillStyle = "#203d45";
   context.beginPath();
   context.arc(0, 0, 6, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = color;
+  context.lineWidth = 2;
+  context.stroke();
+  context.fillStyle = active ? "#a5fff0" : "#657b80";
+  context.beginPath();
+  context.arc(0, 0, 2.5, 0, Math.PI * 2);
   context.fill();
   context.restore();
 }
 
-function drawSolarArray() {
-  const active = game.systems.solar.active;
-  drawGlow(197, 321, 78, active ? "rgba(41, 175, 193, .25)" : "rgba(45, 70, 77, .08)", active ? .8 : .3);
+function drawHeatingSystem() {
+  const active = game.systems.heating.active;
+  const heatColor = active ? "#f2a66c" : "#59676b";
+  drawGlow(197, 317, 76, active ? "rgba(241, 134, 83, .25)" : "rgba(45, 70, 77, .08)", active ? .85 : .3);
   context.fillStyle = "#142a31";
   context.beginPath();
-  context.moveTo(106, 291);
-  context.lineTo(253, 291);
-  context.lineTo(272, 326);
-  context.lineTo(123, 326);
-  context.closePath();
+  context.roundRect(126, 289, 128, 38, 5);
   context.fill();
-  context.fillStyle = active ? "#246a79" : "#253c43";
-  context.beginPath();
-  context.moveTo(114, 295);
-  context.lineTo(249, 295);
-  context.lineTo(264, 321);
-  context.lineTo(128, 321);
-  context.closePath();
-  context.fill();
-  context.strokeStyle = active ? "rgba(122, 224, 220, .75)" : "#41575d";
-  context.lineWidth = 1;
-  context.beginPath();
-  context.moveTo(157, 295); context.lineTo(168, 321);
-  context.moveTo(202, 295); context.lineTo(211, 321);
-  context.moveTo(119, 308); context.lineTo(257, 308);
+  context.strokeStyle = active ? "#d48b5e" : "#41575d";
+  context.lineWidth = 2;
   context.stroke();
+  context.fillStyle = active ? "#734d3e" : "#253c43";
+  context.fillRect(135, 296, 108, 24);
+  context.strokeStyle = heatColor;
+  context.lineWidth = 2;
+  for (let x = 143; x <= 235; x += 13) {
+    context.beginPath();
+    context.moveTo(x, 298);
+    context.lineTo(x, 318);
+    context.stroke();
+  }
+  context.fillStyle = active ? "#ffd19a" : "#53676b";
+  context.beginPath();
+  context.arc(249, 308, 3, 0, Math.PI * 2);
+  context.fill();
   context.strokeStyle = "#65777a";
   context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(172, 326); context.lineTo(168, 342);
-  context.moveTo(223, 326); context.lineTo(229, 342);
+  context.moveTo(155, 327); context.lineTo(151, 342);
+  context.moveTo(226, 327); context.lineTo(230, 342);
   context.stroke();
 }
 
-function drawWaterRecycler() {
-  const active = game.systems.water.active;
-  drawGlow(741, 292, 54, active ? "rgba(66, 177, 194, .24)" : "rgba(45, 70, 77, .08)", active ? .7 : .3);
+function drawOxygenGenerator() {
+  const active = game.systems.oxygen.active;
+  drawGlow(741, 292, 54, active ? "rgba(66, 201, 208, .26)" : "rgba(45, 70, 77, .08)", active ? .75 : .3);
   context.strokeStyle = active ? "#4eb4c2" : "#465b60";
   context.lineWidth = 4;
   context.beginPath();
   context.moveTo(681, 320);
   context.lineTo(705, 320);
-  context.lineTo(705, 281);
-  context.lineTo(727, 281);
-  context.moveTo(764, 281);
-  context.lineTo(787, 281);
+  context.lineTo(705, 299);
+  context.lineTo(718, 299);
+  context.moveTo(761, 299);
+  context.lineTo(787, 299);
   context.lineTo(787, 319);
   context.lineTo(812, 319);
   context.stroke();
   context.fillStyle = "#142e36";
   context.beginPath();
-  context.roundRect(725, 264, 41, 41, 5);
+  context.roundRect(718, 266, 44, 50, 8);
   context.fill();
   context.strokeStyle = active ? "#5ac5c7" : "#465b60";
   context.lineWidth = 2;
   context.stroke();
-  context.fillStyle = active ? "#54c9ce" : "#53676b";
+  context.fillStyle = active ? "#72e0d1" : "#53676b";
+  context.fillRect(725, 274, 30, 3);
+  context.fillStyle = "#bfece3";
+  context.font = "700 11px Segoe UI, sans-serif";
+  context.textAlign = "center";
+  context.fillText("O2", 740, 295);
+  context.strokeStyle = active ? "#70d8cb" : "#53676b";
+  context.lineWidth = 2;
   context.beginPath();
-  context.arc(745, 284, 9, game.elapsed, game.elapsed + Math.PI * 1.6);
+  context.arc(740, 305, 5, game.elapsed, game.elapsed + Math.PI * 1.6);
   context.stroke();
-  context.fillStyle = "#74bfc0";
-  context.fillRect(738, 317, 14, 17);
+  if (active) {
+    context.fillStyle = "rgba(155, 242, 226, .8)";
+    context.beginPath();
+    context.arc(728, 258 - (game.elapsed * 8 % 18), 2, 0, Math.PI * 2);
+    context.arc(746, 255 - (game.elapsed * 6 % 20), 1.5, 0, Math.PI * 2);
+    context.arc(758, 260 - (game.elapsed * 7 % 17), 2, 0, Math.PI * 2);
+    context.fill();
+  }
 }
 
-function drawGrowRack() {
-  const active = game.systems.grow.active;
-  drawGlow(785, 229, 58, active ? "rgba(122, 208, 126, .18)" : "rgba(45, 70, 77, .06)", active ? .65 : .25);
+function drawLightingSystem() {
+  const active = game.systems.lighting.active;
+  drawGlow(741, 230, 64, active ? "rgba(208, 202, 129, .22)" : "rgba(45, 70, 77, .06)", active ? .7 : .25);
   context.fillStyle = "#172f35";
   context.fillRect(690, 183, 102, 117);
   context.strokeStyle = "#345158";
   context.lineWidth = 2;
   context.strokeRect(690, 183, 102, 117);
-  context.strokeStyle = "#52676a";
-  context.lineWidth = 3;
-  context.beginPath();
-  context.moveTo(695, 220); context.lineTo(787, 220);
-  context.moveTo(695, 261); context.lineTo(787, 261);
-  context.stroke();
 
-  const plantColor = active ? "#82d58e" : "#536d62";
-  [[711, 213], [737, 213], [764, 213], [711, 254], [737, 254], [764, 254]].forEach(([x, y], index) => {
-    context.strokeStyle = plantColor;
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(x, y);
-    context.lineTo(x, y - 11);
-    context.moveTo(x, y - 7);
-    context.quadraticCurveTo(x - 9, y - 15, x - 8, y - 7);
-    context.moveTo(x, y - 9);
-    context.quadraticCurveTo(x + 9, y - 17, x + 8, y - 8);
-    context.stroke();
-    context.fillStyle = index % 2 ? "#37705b" : "#315c50";
-    context.fillRect(x - 9, y, 18, 4);
+  [201, 240, 278].forEach((y) => {
+    context.fillStyle = "#253c41";
+    context.fillRect(699, y, 84, 8);
+    context.fillStyle = active ? "#f1df9b" : "#5c6969";
+    context.fillRect(705, y + 2, 72, 3);
+    if (active) {
+      const beam = context.createLinearGradient(0, y + 9, 0, y + 28);
+      beam.addColorStop(0, "rgba(243, 224, 149, .19)");
+      beam.addColorStop(1, "rgba(243, 224, 149, 0)");
+      context.fillStyle = beam;
+      context.fillRect(704, y + 9, 74, 19);
+    }
   });
-  if (active) {
-    context.fillStyle = "rgba(172, 237, 135, .65)";
-    context.fillRect(700, 222, 82, 2);
-    context.fillRect(700, 263, 82, 2);
-  }
 }
 
-function drawShield() {
-  const active = game.systems.shield.active;
+function drawSecuritySystem() {
+  const active = game.systems.security.active;
   context.save();
   context.strokeStyle = active ? "rgba(86, 201, 220, .34)" : "rgba(77, 104, 111, .14)";
   context.lineWidth = 2;
@@ -626,12 +630,12 @@ function drawPlayer() {
 function render() {
   context.clearRect(0, 0, WORLD.width, WORLD.height);
   drawBackground();
-  drawShield();
+  drawSecuritySystem();
   drawShelter();
-  drawWindTurbine();
-  drawSolarArray();
-  drawGrowRack();
-  drawWaterRecycler();
+  drawCommunicationsSystem();
+  drawHeatingSystem();
+  drawLightingSystem();
+  drawOxygenGenerator();
   drawPowerCore();
   drawBatteryBank(377, game.energy);
   drawBatteryBank(519, game.energy);

@@ -44,29 +44,29 @@
             <span>MOVE: WASD / ARROWS <b>·</b> INTERACT: E</span>
           </div>
           <div class="systems-grid">
-            <button class="system-card" type="button" data-system="solar" aria-pressed="false">
+            <button class="system-card is-on" type="button" data-system="oxygen" aria-pressed="true">
+              <span class="system-icon" aria-hidden="true">O₂</span>
+              <span class="system-copy"><strong>Oxygen generator</strong><small>DRAW · 18 kWh</small></span>
+              <span class="system-state">ON</span>
+            </button>
+            <button class="system-card is-on" type="button" data-system="lighting" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">☼</span>
-              <span class="system-copy"><strong>Solar array</strong><small>LOAD · 20 kWh</small></span>
-              <span class="system-state">OFF</span>
-            </button>
-            <button class="system-card is-on" type="button" data-system="wind" aria-pressed="true">
-              <span class="system-icon" aria-hidden="true">✧</span>
-              <span class="system-copy"><strong>Wind turbine</strong><small>LOAD · 18 kWh</small></span>
+              <span class="system-copy"><strong>Lighting system</strong><small>DRAW · 14 kWh</small></span>
               <span class="system-state">ON</span>
             </button>
-            <button class="system-card is-on" type="button" data-system="water" aria-pressed="true">
-              <span class="system-icon" aria-hidden="true">≈</span>
-              <span class="system-copy"><strong>Water recycler</strong><small>LOAD · 14 kWh</small></span>
-              <span class="system-state">ON</span>
-            </button>
-            <button class="system-card" type="button" data-system="grow" aria-pressed="false">
-              <span class="system-icon" aria-hidden="true">♧</span>
-              <span class="system-copy"><strong>Grow lights</strong><small>LOAD · 24 kWh</small></span>
+            <button class="system-card" type="button" data-system="heating" aria-pressed="false">
+              <span class="system-icon" aria-hidden="true">♨</span>
+              <span class="system-copy"><strong>Heating system</strong><small>DRAW · 26 kWh</small></span>
               <span class="system-state">OFF</span>
             </button>
-            <button class="system-card" type="button" data-system="shield" aria-pressed="false">
+            <button class="system-card" type="button" data-system="communications" aria-pressed="false">
+              <span class="system-icon" aria-hidden="true">⌖</span>
+              <span class="system-copy"><strong>Communication system</strong><small>DRAW · 18 kWh</small></span>
+              <span class="system-state">OFF</span>
+            </button>
+            <button class="system-card" type="button" data-system="security" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">◉</span>
-              <span class="system-copy"><strong>Perimeter shield</strong><small>LOAD · 30 kWh</small></span>
+              <span class="system-copy"><strong>Security system</strong><small>DRAW · 30 kWh</small></span>
               <span class="system-state">OFF</span>
             </button>
           </div>
@@ -87,7 +87,7 @@
           <p class="storage-note" id="storage-note" role="status" aria-live="polite">SWITCH SYSTEMS OFF TO RESTORE ENERGY</p>
         </footer>
       </section>
-      <p class="page-note">Power the shelter. Protect what grows.</p>
+      <p class="page-note">Keep essential systems online. Make every unit count.</p>
     </main>
   </body>
 </html>

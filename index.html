@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eef1df">
+    <title>Energy Conservation — Survival</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Energy Conservation home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>FIELD NOTES <span class="brand-divider">/</span> SURVIVAL</span>
+        </a>
+        <div class="day-counter"><span class="status-dot"></span> DAY <span id="day-label">01</span></div>
+      </header>
+
+      <section class="game-panel" aria-label="Survival game">
+        <div class="scene-heading">
+          <div>
+            <p class="eyebrow">WILDERNESS OUTPOST</p>
+            <h1>A new day, a clean start.</h1>
+          </div>
+          <div class="weather"><span aria-hidden="true">☀</span> 18° <span class="weather-caption">CLEAR SKIES</span></div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" aria-label="A forest clearing with a cabin, solar panels, and a movable survivor">
+            Your browser does not support HTML Canvas.
+          </canvas>
+          <div class="scene-tag"><span class="status-dot"></span> VALLEY CAMP <span>·</span> 07:30 AM</div>
+        </div>
+
+        <footer class="game-footer">
+          <div class="energy-status">
+            <span class="energy-icon" aria-hidden="true">ϟ</span>
+            <div class="energy-copy">
+              <span class="eyebrow">CAMP ENERGY</span>
+              <div class="energy-meter" role="progressbar" aria-label="Camp energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82">
+                <span id="energy-fill"></span>
+              </div>
+            </div>
+            <strong id="energy-label">82%</strong>
+          </div>
+          <div class="controls-hint">
+            <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+            <span>or arrow keys to explore</span>
+          </div>
+        </footer>
+      </section>
+      <p class="page-note">Make every resource count. Your journey begins here.</p>
+    </main>
+  </body>
+</html>

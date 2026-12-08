@@ -25,8 +25,8 @@
             <h1>Keep the lights alive.</h1>
           </div>
           <div class="power-readout">
-            <span class="eyebrow">GRID BALANCE</span>
-            <strong id="power-balance">+10 <small>kW</small></strong>
+            <span class="eyebrow">AVAILABLE ENERGY</span>
+            <strong><span id="available-energy">68.0</span><small> / 100 kWh</small></strong>
           </div>
         </div>
 
@@ -44,30 +44,30 @@
             <span>MOVE: WASD / ARROWS <b>·</b> INTERACT: E</span>
           </div>
           <div class="systems-grid">
-            <button class="system-card is-on" type="button" data-system="solar" aria-pressed="true">
+            <button class="system-card" type="button" data-system="solar" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">☼</span>
-              <span class="system-copy"><strong>Solar array</strong><small>GEN · +18 kW</small></span>
-              <span class="system-state">ON</span>
+              <span class="system-copy"><strong>Solar array</strong><small>LOAD · 20 kWh</small></span>
+              <span class="system-state">OFF</span>
             </button>
             <button class="system-card is-on" type="button" data-system="wind" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">✧</span>
-              <span class="system-copy"><strong>Wind turbine</strong><small>GEN · +12 kW</small></span>
+              <span class="system-copy"><strong>Wind turbine</strong><small>LOAD · 18 kWh</small></span>
               <span class="system-state">ON</span>
             </button>
             <button class="system-card is-on" type="button" data-system="water" aria-pressed="true">
               <span class="system-icon" aria-hidden="true">≈</span>
-              <span class="system-copy"><strong>Water recycler</strong><small>USE · −5 kW</small></span>
+              <span class="system-copy"><strong>Water recycler</strong><small>LOAD · 14 kWh</small></span>
               <span class="system-state">ON</span>
             </button>
-            <button class="system-card is-on" type="button" data-system="grow" aria-pressed="true">
+            <button class="system-card" type="button" data-system="grow" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">♧</span>
-              <span class="system-copy"><strong>Grow lights</strong><small>USE · −8 kW</small></span>
-              <span class="system-state">ON</span>
+              <span class="system-copy"><strong>Grow lights</strong><small>LOAD · 24 kWh</small></span>
+              <span class="system-state">OFF</span>
             </button>
-            <button class="system-card is-on" type="button" data-system="shield" aria-pressed="true">
+            <button class="system-card" type="button" data-system="shield" aria-pressed="false">
               <span class="system-icon" aria-hidden="true">◉</span>
-              <span class="system-copy"><strong>Perimeter shield</strong><small>USE · −7 kW</small></span>
-              <span class="system-state">ON</span>
+              <span class="system-copy"><strong>Perimeter shield</strong><small>LOAD · 30 kWh</small></span>
+              <span class="system-state">OFF</span>
             </button>
           </div>
         </section>
@@ -76,7 +76,7 @@
           <div class="storage-heading">
             <span class="storage-icon" aria-hidden="true">▥</span>
             <div class="storage-copy">
-              <span class="eyebrow">BATTERY STORAGE</span>
+              <span class="eyebrow">ENERGY RESERVE</span>
               <strong><span id="battery-label">68</span><small> / 100 kWh</small></strong>
             </div>
           </div>
@@ -84,7 +84,7 @@
             <span id="battery-fill"></span>
             <span id="battery-cells" aria-hidden="true"></span>
           </div>
-          <p class="storage-note" id="storage-note">SURPLUS POWER CHARGING RESERVE</p>
+          <p class="storage-note" id="storage-note" role="status" aria-live="polite">SWITCH SYSTEMS OFF TO RESTORE ENERGY</p>
         </footer>
       </section>
       <p class="page-note">Power the shelter. Protect what grows.</p>

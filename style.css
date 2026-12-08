@@ -133,10 +133,6 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.power-readout strong.is-negative {
-  color: #e7ae76;
-}
-
 .power-readout small,
 .storage-copy small {
   color: #75918d;
@@ -508,6 +504,7 @@ h1 {
   .storage-note {
     grid-column: auto;
     margin: 0;
+    white-space: normal;
   }
 
   .scene-tag {

@@ -3,12 +3,13 @@ const context = canvas.getContext("2d");
 const batteryFill = document.querySelector("#battery-fill");
 const batteryLabel = document.querySelector("#battery-label");
 const batteryBank = document.querySelector(".battery-bank");
-const powerBalance = document.querySelector("#power-balance");
+const availableEnergyLabel = document.querySelector("#available-energy");
 const storageNote = document.querySelector("#storage-note");
 const systemButtons = document.querySelectorAll(".system-card");
 const interactionHint = document.querySelector("#interaction-hint");
 
 const WORLD = { width: 960, height: 440 };
+const MAX_ENERGY = 100;
 const PLAYER = { halfWidth: 13, topOffset: -34, bottomOffset: 16, speed: 175 };
 const keys = new Set();
 const obstacles = [
@@ -35,17 +36,21 @@ const systemStations = [
 const game = {
   lastFrame: 0,
   elapsed: 0,
-  battery: 68,
+  energy: MAX_ENERGY,
+  feedback: "SWITCH SYSTEMS OFF TO RESTORE ENERGY",
   player: { x: 480, y: 390, facing: 1, walkTime: 0, moving: false },
   nearbySystem: null,
   systems: {
-    solar: { active: true, power: 18 },
-    wind: { active: true, power: 12 },
-    water: { active: true, power: -5 },
-    grow: { active: true, power: -8 },
-    shield: { active: true, power: -7 },
+    solar: { name: "SOLAR ARRAY", active: false, energyUse: 20 },
+    wind: { name: "WIND TURBINE", active: true, energyUse: 18 },
+    water: { name: "WATER RECYCLER", active: true, energyUse: 14 },
+    grow: { name: "GROW LIGHTS", active: false, energyUse: 24 },
+    shield: { name: "PERIMETER SHIELD", active: false, energyUse: 30 },
   },
 };
+game.energy = MAX_ENERGY - Object.values(game.systems).reduce(
+  (used, system) => used + (system.active ? system.energyUse : 0), 0
+);
 
 const stars = Array.from({ length: 46 }, (_, index) => ({
   x: (index * 197 + 61) % WORLD.width,
@@ -64,15 +69,8 @@ function resizeCanvas() {
   );
 }
 
-function netPower() {
-  return Object.values(game.systems).reduce(
-    (total, system) => total + (system.active ? system.power : 0), 0
-  );
-}
-
 function update(deltaTime) {
   game.elapsed += deltaTime;
-  game.battery = Math.max(0, Math.min(100, game.battery + netPower() * deltaTime / 3600));
 
   const player = game.player;
   let dx = 0;
@@ -153,8 +151,23 @@ function updateNearbySystem() {
 
 function interactWithNearbySystem() {
   if (!game.nearbySystem) return;
-  const system = game.systems[game.nearbySystem.id];
-  system.active = !system.active;
+  toggleSystem(game.nearbySystem.id);
+}
+
+function toggleSystem(id) {
+  const system = game.systems[id];
+  if (system.active) {
+    system.active = false;
+    game.energy = Math.min(MAX_ENERGY, game.energy + system.energyUse);
+    game.feedback = `${system.name} OFFLINE · ${system.energyUse} kWh RESTORED`;
+  } else if (game.energy >= system.energyUse) {
+    system.active = true;
+    game.energy = Math.max(0, game.energy - system.energyUse);
+    game.feedback = `${system.name} ONLINE · ${system.energyUse} kWh USED`;
+  } else {
+    game.feedback = `INSUFFICIENT ENERGY · ${system.name} NEEDS ${system.energyUse} kWh`;
+  }
+
   updateHud();
   updateNearbySystem();
 }
@@ -620,31 +633,21 @@ function render() {
   drawGrowRack();
   drawWaterRecycler();
   drawPowerCore();
-  drawBatteryBank(377, game.battery);
-  drawBatteryBank(519, game.battery);
+  drawBatteryBank(377, game.energy);
+  drawBatteryBank(519, game.energy);
   drawDecorations();
   drawPlayer();
 }
 
 function updateHud() {
-  const battery = Math.round(game.battery * 10) / 10;
-  const balance = netPower();
-  const sign = balance > 0 ? "+" : balance < 0 ? "−" : "";
+  const energy = game.energy.toFixed(1);
 
-  batteryFill.style.width = `${game.battery}%`;
-  batteryFill.classList.toggle("is-low", game.battery < 20);
-  batteryLabel.textContent = battery.toFixed(1);
-  batteryBank.setAttribute("aria-valuenow", battery.toFixed(1));
-  powerBalance.innerHTML = `${sign}${Math.abs(balance)} <small>kW</small>`;
-  powerBalance.classList.toggle("is-negative", balance < 0);
-
-  if (balance > 0) {
-    storageNote.textContent = "SURPLUS POWER CHARGING RESERVE";
-  } else if (balance < 0) {
-    storageNote.textContent = "BATTERY SUPPORTING SHELTER LOAD";
-  } else {
-    storageNote.textContent = "GRID BALANCED · RESERVE HOLDING";
-  }
+  batteryFill.style.width = `${game.energy / MAX_ENERGY * 100}%`;
+  batteryFill.classList.toggle("is-low", game.energy < 20);
+  batteryLabel.textContent = energy;
+  availableEnergyLabel.textContent = energy;
+  batteryBank.setAttribute("aria-valuenow", energy);
+  storageNote.textContent = game.feedback;
 
   systemButtons.forEach((button) => {
     const active = game.systems[button.dataset.system].active;
@@ -659,7 +662,6 @@ function gameLoop(timestamp) {
   game.lastFrame = timestamp;
   update(deltaTime);
   render();
-  updateHud();
   window.requestAnimationFrame(gameLoop);
 }
 
@@ -667,10 +669,7 @@ function init() {
   window.addEventListener("resize", resizeCanvas);
   systemButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const system = game.systems[button.dataset.system];
-      system.active = !system.active;
-      updateHud();
-      updateNearbySystem();
+      toggleSystem(button.dataset.system);
     });
   });
 
